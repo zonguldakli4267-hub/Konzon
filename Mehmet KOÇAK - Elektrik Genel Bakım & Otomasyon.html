@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mehmet KOÇAK | Elektrik Genel Bakım, Makine Otomasyon & Kamera Sistemleri - Konya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            navy: '#1e293b',
+                            amber: '#f59e0b',
+                            amberHover: '#d97706',
+                            light: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-amber-400 selection:text-slate-900 pb-20 md:pb-0">
+
+    <!-- Bildirim Mesaj Kutusu (Alert yerine özel toast) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Üst Navigasyon Barı -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Logo & Marka -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-base sm:text-lg tracking-tight block leading-none text-white">Mehmet KOÇAK</span>
+                    <span class="text-xs text-amber-400 font-medium tracking-wide mt-0.5 block">Elektrik • Otomasyon • Kamera</span>
+                </div>
+            </a>
+
+            <!-- Masaüstü Menü -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#hizmetler" class="hover:text-amber-400 transition-colors">Hizmetlerimiz (26)</a>
+                <a href="#calisma-saatleri" class="hover:text-amber-400 transition-colors">Çalışma Saatleri</a>
+                <a href="#servis-talebi" class="hover:text-amber-400 transition-colors">Servis Talebi</a>
+            </nav>
+
+            <!-- Sağ Aksiyon Butonları -->
+            <div class="flex items-center gap-2.5">
+                <a href="tel:+905062086377" class="hidden sm:inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+                    <i class="fa-solid fa-phone text-amber-400"></i>
+                    <span>+90 506 208 6377</span>
+                </a>
+                <a href="#servis-talebi" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all active:scale-95">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>Servis Talebi</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero / Karşılama Bölümü -->
+    <section class="relative bg-slate-900 text-white overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-800">
+        <!-- Arka Plan Dekoratif Izgara ve Işık -->
+        <div class="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-25"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                
+                <!-- Sol İçerik -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <!-- Canlı Durum Rozeti & Konum -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                        <div id="live-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 border border-slate-700 text-slate-200 shadow-sm">
+                            <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span id="live-status-text">Durum kontrol ediliyor...</span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/60 border border-slate-700/70 text-slate-300">
+                            <i class="fa-solid fa-location-dot text-amber-400"></i>
+                            <span>Konya & Çevresi Yerinde Servis</span>
+                        </div>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                        Elektrik, Otomasyon ve
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300 block mt-1">
+                            Güvenlik Sistemleri
+                        </span>
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        <strong class="text-white font-semibold">Mehmet KOÇAK</strong> güvencesiyle Konya genelinde; <span class="text-amber-300 font-medium">makine otomasyon ve endüstriyel bakım</span>, <span class="text-amber-300 font-medium">güvenlik kamerası kurulumu</span>, elektrik panosu, tesisat yenileme ve tüm arıza onarım işlerinde profesyonel hizmet sunuyoruz.
+                    </p>
+
+                    <!-- Hızlı Aksiyon Butonları -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                        <a href="tel:+905062086377" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-7 py-4 rounded-2xl text-base shadow-xl shadow-amber-500/20 transition-all hover:-translate-y-0.5">
+                            <i class="fa-solid fa-phone-volume text-lg"></i>
+                            <span>Hemen Ara: 0506 208 63 77</span>
+                        </a>
+                        <a href="https://wa.me/905062086377?text=Merhaba%20Mehmet%20Usta%2C%20elektrik%20%2F%20otomasyon%20%2F%20kamera%20hizmeti%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-7 py-4 rounded-2xl text-base shadow-xl shadow-emerald-600/20 transition-all hover:-translate-y-0.5">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                            <span>WhatsApp'tan Yazın</span>
+                        </a>
+                    </div>
+
+                    <!-- Güven Özellikleri -->
+                    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+                        <div class="text-center lg:text-left">
+                            <div class="text-amber-400 font-extrabold text-lg sm:text-xl">26+</div>
+                            <div class="text-xs text-slate-400">Uzman Hizmet</div>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <div class="text-amber-400 font-extrabold text-lg sm:text-xl">Konya</div>
+                            <div class="text-xs text-slate-400">Yerinde Servis</div>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <div class="text-amber-400 font-extrabold text-lg sm:text-xl">7/24</div>
+                            <div class="text-xs text-slate-400">WhatsApp Destek</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Profil Kartı (Kullanıcı Avatarı ile) -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-sm bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-700/80 rounded-3xl p-6 sm:p-7 shadow-2xl">
+                        <!-- Üst Rozet -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-shield-halved"></i> Yetkili Usta
+                            </span>
+                            <div class="flex items-center gap-1 text-amber-400 text-xs">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+
+                        <!-- Profil Resmi -->
+                        <div class="relative mx-auto w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden bg-slate-800 border-2 border-amber-500/50 shadow-xl mb-5 group">
+                            <img 
+                                src="16690.png" 
+                                alt="Mehmet KOÇAK - Elektrik Genel Bakım" 
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                onerror="this.onerror=null; this.src='https://placehold.co/400x400/1e293b/f59e0b?text=Mehmet+KO%C3%87AK';"
+                            >
+                            <div class="absolute bottom-2 right-2 w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-lg">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                        </div>
+
+                        <!-- İsim & Ünvan -->
+                        <div class="text-center space-y-1.5">
+                            <h2 class="text-2xl font-extrabold text-white tracking-tight">Mehmet KOÇAK</h2>
+                            <p class="text-sm font-medium text-amber-400">Elektrik Genel Bakım • Otomasyon • Kamera</p>
+                            <p class="text-xs text-slate-400 pt-1">
+                                Endüstriyel Makine Otomasyonu, CCTV Kamera Sistemleri, Pano, Tesisat ve Elektrik Arıza Çözümleri
+                            </p>
+                        </div>
+
+                        <!-- Kart Alt Bilgi -->
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-amber-400"></i>
+                                Konya / Türkiye
+                            </span>
+                            <button onclick="shareBusiness()" class="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-semibold transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i> Paylaş
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Hizmetler Bölümü (26 Hizmetin Tamamı) -->
+    <section id="hizmetler" class="py-14 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full mb-3">
+                Hizmet Kataloğumuz (26 Hizmet)
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Profesyonel Elektrik, Otomasyon & Kamera Hizmetleri
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-3">
+                İhtiyacınız olan hizmeti seçerek doğrudan WhatsApp servis talebi oluşturabilir veya kategori ve arama filtresini kullanabilirsiniz.
+            </p>
+        </div>
+
+        <!-- Arama ve Kategori Filtreleri -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 mb-8 space-y-4">
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                <!-- Kategori Sekmeleri -->
+                <div class="flex flex-wrap gap-2" id="category-filters">
+                    <button data-category="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white transition-all">
+                        Tümü (26)
+                    </button>
+                    <button data-category="otomasyon-kamera" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200 transition-all">
+                        <i class="fa-solid fa-star text-amber-600 mr-1"></i>Otomasyon & Kamera (4)
+                    </button>
+                    <button data-category="pano-tesisat" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+                        Pano & Tesisat (8)
+                    </button>
+                    <button data-category="aydinlatma-priz" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+                        Aydınlatma & Priz (6)
+                    </button>
+                    <button data-category="montaj-tamir" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+                        Montaj & Tamir (8)
+                    </button>
+                </div>
+
+                <!-- Arama Kutusu -->
+                <div class="relative w-full lg:w-64 shrink-0">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="service-search" 
+                        placeholder="Hizmet ara (otomasyon, kamera...)" 
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- Hizmet Kartları Grid -->
+        <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <!-- JavaScript ile dinamik doldurulacak -->
+        </div>
+
+        <!-- Sonuç Bulunamadı Mesajı -->
+        <div id="no-services-found" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            </div>
+            <p class="text-slate-700 font-semibold">Aramanızla eşleşen hizmet bulunamadı.</p>
+            <button onclick="resetFilters()" class="mt-3 text-sm font-semibold text-amber-600 hover:text-amber-700">
+                Tüm hizmetleri göster
+            </button>
+        </div>
+    </section>
+
+    <!-- Çalışma Saatleri & Hızlı Servis Talebi Bölümü -->
+    <section id="calisma-saatleri" class="py-14 sm:py-20 bg-slate-900 text-white border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                
+                <!-- Sol Kolon: Çalışma Saatleri Kartı -->
+                <div class="lg:col-span-5 bg-slate-800/80 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
+                                <i class="fa-regular fa-clock"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Çalışma Saatleri</h3>
+                                <p class="text-xs text-slate-400">Mehmet KOÇAK - Elektrik genel bakım</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canlı Durum Kutusu -->
+                    <div id="hours-status-box" class="mb-6 p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span id="hours-status-dot" class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span id="hours-status-label" class="text-sm font-bold text-white">Kontrol ediliyor...</span>
+                        </div>
+                        <span id="hours-next-info" class="text-xs text-slate-400 font-medium"></span>
+                    </div>
+
+                    <!-- Günler Listesi -->
+                    <ul id="working-hours-list" class="space-y-2.5 text-sm">
+                        <!-- JavaScript ile gün vurgusu yapılarak doldurulacak -->
+                    </ul>
+
+                    <!-- Sabit İletişim Bilgileri Alanı -->
+                    <div class="mt-6 pt-5 border-t border-slate-700/80 space-y-3">
+                        <div class="flex items-center justify-between bg-slate-900/70 p-3.5 rounded-2xl border border-slate-700/60">
+                            <div>
+                                <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Direkt Telefon & WhatsApp</span>
+                                <a href="tel:+905062086377" class="text-base font-bold text-amber-400 hover:text-amber-300 tracking-wide transition-colors">
+                                    +90 506 208 6377
+                                </a>
+                            </div>
+                            <a href="tel:+905062086377" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition-colors shadow-md">
+                                <i class="fa-solid fa-phone mr-1"></i> Ara
+                            </a>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-900/70 px-3.5 py-2.5 rounded-2xl border border-slate-700/60 text-xs text-slate-300">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-location-dot text-amber-400"></i>
+                                Hizmet Bölgesi
+                            </span>
+                            <span class="font-semibold text-white">Konya ve Çevresi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Kolon: Hızlı Servis Talebi / Teklif Formu -->
+                <div id="servis-talebi" class="lg:col-span-7 bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <div class="mb-6">
+                        <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full mb-2">
+                            Hızlı İletişim
+                        </span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                            Servis Talebi Oluştur
+                        </h3>
+                        <p class="text-slate-600 text-sm mt-1">
+                            Almak istediğiniz hizmeti seçin ve bilgilerinizi girin; mesajınız WhatsApp üzerinden doğrudan iletilmeye hazır hale gelsin.
+                        </p>
+                    </div>
+
+                    <form id="service-request-form" onsubmit="handleServiceSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="customer-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                    Adınız Soyadınız *
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="customer-name" 
+                                    required 
+                                    placeholder="Örn: Ahmet Yılmaz"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
+                                >
+                            </div>
+                            <div>
+                                <label for="customer-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                    Telefon Numaranız *
+                                </label>
+                                <input 
+                                    type="tel" 
+                                    id="customer-phone" 
+                                    required 
+                                    placeholder="05XX XXX XX XX"
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
+                                >
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="selected-service" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                Talep Edilen Hizmet *
+                            </label>
+                            <select 
+                                id="selected-service" 
+                                required
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
+                            >
+                                <!-- JavaScript ile 22 hizmet eklenecek -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="issue-details" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                Arıza / İşlem Detayı & Adres Bölgesi
+                            </label>
+                            <textarea 
+                                id="issue-details" 
+                                rows="3" 
+                                placeholder="Kısaca yapılacak işlemi veya mahalle/bölge bilgisini yazabilirsiniz..."
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
+                            ></textarea>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <button 
+                                type="submit" 
+                                class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
+                            >
+                                <i class="fa-brands fa-whatsapp text-lg"></i>
+                                <span>WhatsApp ile Gönder (+90 506 208 6377)</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                onclick="copyRequestMessage()"
+                                class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-5 py-3.5 rounded-xl text-sm transition-all"
+                            >
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Mesajı Kopyala</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <p class="text-white font-bold text-sm">Mehmet KOÇAK • Konya</p>
+                    <p class="text-xs text-slate-500">Elektrik Genel Bakım, Makine Otomasyon & Kamera Sistemleri</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+                <a href="#hizmetler" class="hover:text-amber-400 transition-colors">Hizmetler (26)</a>
+                <span>•</span>
+                <a href="#calisma-saatleri" class="hover:text-amber-400 transition-colors">Çalışma Saatleri</a>
+                <span>•</span>
+                <a href="tel:+905062086377" class="text-amber-400 font-semibold hover:underline">+90 506 208 6377</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobil Sabit Alt Aksiyon Barı -->
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-3 flex gap-2.5 shadow-2xl">
+        <a href="tel:+905062086377" class="flex-1 inline-flex items-center justify-center gap-2 bg-amber-500 active:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-md">
+            <i class="fa-solid fa-phone"></i>
+            <span>Hemen Ara</span>
+        </a>
+        <a href="https://wa.me/905062086377?text=Merhaba%20Mehmet%20Usta%2C%20servis%20talebinde%20bulunmak%20istiyorum." target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>WhatsApp</span>
+        </a>
+    </div>
+
+    <script>
+        // Sabit Telefon & WhatsApp Numarası
+        const BUSINESS_PHONE_RAW = "905062086377";
+        const BUSINESS_PHONE_DISPLAY = "+90 506 208 6377";
+
+        // 1. Toplam 26 Hizmetin Tam Listesi ve Kategorileri (Yeni eklenenler en üstte öne çıkarıldı)
+        const SERVICES = [
+            // Otomasyon & Güvenlik Sistemleri (4 - Öne Çıkarılan)
+            { id: 101, name: "Makine otomasyon sistemleri kurulumu ve arıza giderme", category: "otomasyon-kamera", featured: true, icon: "fa-robot", desc: "Endüstriyel makineler için PLC, sensör, kumanda panosu ve otomasyon sistemleri kurulumu ve arıza tespiti." },
+            { id: 102, name: "Endüstriyel makine bakım ve onarımı", category: "otomasyon-kamera", featured: true, icon: "fa-industry", desc: "Atölye ve fabrika makinelerinin periyodik elektrik bakımı, motor sürücü ve kontrol devreleri onarımı." },
+            { id: 103, name: "Güvenlik kamerası (CCTV / IP kamera) kurulumu ve ayarları", category: "otomasyon-kamera", featured: true, icon: "fa-video", desc: "Ev, iş yeri, depo ve fabrikalar için yüksek çözünürlüklü gece görüşlü CCTV ve IP kamera sistemleri kurulumu." },
+            { id: 104, name: "Kamera kayıt cihazı (DVR/NVR) ve uzaktan izleme kurulumu", category: "otomasyon-kamera", featured: true, icon: "fa-mobile-screen-button", desc: "DVR/NVR kayıt cihazı montajı, harddisk yapılandırması ve cep telefonundan 7/24 canlı izleme ayarları." },
+
+            // Pano & Tesisat (8)
+            { id: 1, name: "Elektrik panosu değişimi ve yükseltme", category: "pano-tesisat", icon: "fa-server", desc: "Eski veya yetersiz elektrik panolarının modern, güvenli sistemlerle değişimi ve kapasite artırımı." },
+            { id: 2, name: "Elektrik panosu tamiri", category: "pano-tesisat", icon: "fa-screwdriver-wrench", desc: "Pano içi gevşek bağlantılar, yanık klemensler ve arızalı modüllerin profesyonel onarımı." },
+            { id: 3, name: "Elektrik sigortası değişimi", category: "pano-tesisat", icon: "fa-toggle-on", desc: "Otomatik sigorta ve kaçak akım rölesi değişimi ile aşırı yük ve kısa devre koruması." },
+            { id: 4, name: "Elektrik tesisatı denetleme", category: "pano-tesisat", icon: "fa-clipboard-check", desc: "Ev ve iş yerlerinde kaçak akım, topraklama ve tesisat güvenliği kontrolü." },
+            { id: 5, name: "Elektrik tesisatı restorasyonu", category: "pano-tesisat", icon: "fa-house-chimney-crack", desc: "Yıpranmış veya hasar görmüş mevcut elektrik hatlarının güvenli hale getirilmesi." },
+            { id: 6, name: "Elektrik tesisat yenileme", category: "pano-tesisat", icon: "fa-diagram-project", desc: "Baştan sona standartlara uygun, dayanıklı yeni elektrik tesisatı döşeme hizmeti." },
+            { id: 18, name: "Elektrik kablosu montajı", category: "pano-tesisat", icon: "fa-ethernet", desc: "İç ve dış mekan enerji kablosu çekimi, tava ve kanal içi düzenli kablolama." },
+            { id: 19, name: "Elektrik kablosu tamiri", category: "pano-tesisat", icon: "fa-scissors", desc: "Kopuk, ezilmiş veya kısa devre yapmış elektrik kablolarının güvenli onarımı." },
+
+            // Aydınlatma & Priz (6)
+            { id: 12, name: "Aydınlatma armatürü montajı", category: "aydinlatma-priz", icon: "fa-lightbulb", desc: "Avize, LED panel, spot ve tavan armatürlerinin güvenli montaj ve bağlantısı." },
+            { id: 17, name: "Aydınlatma armatürü tamiri", category: "aydinlatma-priz", icon: "fa-wand-magic-sparkles", desc: "LED trafo arızası, duy değişimi ve yanmayan armatürlerin onarımı." },
+            { id: 13, name: "Dış mekan aydınlatma kurulumu", category: "aydinlatma-priz", icon: "fa-sun", desc: "Bahçe, bina girişi, balkon ve çevre aydınlatma sistemlerinin suya dayanıklı kurulumu." },
+            { id: 14, name: "Elektrik prizi ve anahtar montajı", category: "aydinlatma-priz", icon: "fa-plug", desc: "Yeni priz, topraklı priz ve aydınlatma anahtarlarının montaj işlemleri." },
+            { id: 15, name: "Elektrik prizi ve anahtar tamiri", category: "aydinlatma-priz", icon: "fa-plug-circle-exclamation", desc: "Arızalı, gevşemiş veya çalışmayan priz ve anahtarların hızlı tamiri." },
+            { id: 16, name: "Elektrik prizi ve anahtar yeri değiştirme", category: "aydinlatma-priz", icon: "fa-arrows-up-down-left-right", desc: "İhtiyaca göre priz ve anahtar noktalarının yeni konumlara taşınması." },
+
+            // Montaj & Genel Tamir (8)
+            { id: 9, name: "Genel alarm montajı", category: "montaj-tamir", icon: "fa-bell", desc: "Ev ve iş yerleri için genel alarm ve güvenlik uyarı sistemlerinin kurulumu." },
+            { id: 7, name: "Fan montajı", category: "montaj-tamir", icon: "fa-fan", desc: "Banyo, mutfak aspiratörü ve tavan vantilatörü elektrik bağlantısı ve montajı." },
+            { id: 8, name: "Fan tamiri", category: "montaj-tamir", icon: "fa-rotate", desc: "Çalışmayan veya ses yapan havalandırma ve tavan fanlarının arıza giderimi." },
+            { id: 21, name: "Elektrikli ısıtıcı rezistans değişimi", category: "montaj-tamir", icon: "fa-fire-flame-curved", desc: "Arızalı elektrikli ısıtıcıların rezistans ve iç bağlantı yenileme işlemi." },
+            { id: 20, name: "Elektrikli aksesuar montajı", category: "montaj-tamir", icon: "fa-microchip", desc: "Zil, sensör, zaman saati ve diğer elektrikli aksesuarların montajı." },
+            { id: 22, name: "Elektrikli parça montajı", category: "montaj-tamir", icon: "fa-puzzle-piece", desc: "Çeşitli elektrikli yedek parça ve modüllerin profesyonel montajı." },
+            { id: 10, name: "Genel tamirler", category: "montaj-tamir", icon: "fa-toolbox", desc: "Her türlü günlük elektrik arızası, kısa devre tespiti ve genel bakım işleri." },
+            { id: 11, name: "Kurulum", category: "montaj-tamir", icon: "fa-gears", desc: "Yeni elektrikli sistem ve ekipmanların devreye alınması ve kurulumu." }
+        ];
+
+        // 2. Çalışma Saatleri Verisi
+        const WORKING_HOURS = [
+            { dayIndex: 1, name: "Pazartesi", hours: "08:00–18:00", open: 8 * 60, close: 18 * 60, isClosed: false },
+            { dayIndex: 2, name: "Salı", hours: "08:00–18:00", open: 8 * 60, close: 18 * 60, isClosed: false },
+            { dayIndex: 3, name: "Çarşamba", hours: "08:00–18:00", open: 8 * 60, close: 18 * 60, isClosed: false },
+            { dayIndex: 4, name: "Perşembe", hours: "08:00–18:00", open: 8 * 60, close: 18 * 60, isClosed: false },
+            { dayIndex: 5, name: "Cuma", hours: "08:00–18:00", open: 8 * 60, close: 18 * 60, isClosed: false },
+            { dayIndex: 6, name: "Cumartesi", hours: "08:00–12:00", open: 8 * 60, close: 12 * 60, isClosed: false },
+            { dayIndex: 0, name: "Pazar", hours: "Kapalı", open: 0, close: 0, isClosed: true }
+        ];
+
+        const CATEGORY_LABELS = {
+            "otomasyon-kamera": "Otomasyon & Kamera",
+            "pano-tesisat": "Pano & Tesisat",
+            "aydinlatma-priz": "Aydınlatma & Priz",
+            "montaj-tamir": "Montaj & Tamir"
+        };
+
+        let activeCategory = "all";
+        let searchQuery = "";
+
+        // Sayfa Yüklendiğinde Başlat
+        document.addEventListener("DOMContentLoaded", () => {
+            renderServices();
+            populateServiceSelect();
+            renderWorkingHoursAndStatus();
+            setupFilterListeners();
+        });
+
+        // Toast Bildirim Gösterici
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                warning: "bg-amber-500 text-slate-950",
+                info: "bg-slate-900 text-white border border-slate-700"
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 pointer-events-auto transition-all duration-300 transform translate-y-0`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-10px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Hizmet Kartlarını Oluştur
+        function renderServices() {
+            const grid = document.getElementById("services-grid");
+            const emptyState = document.getElementById("no-services-found");
+
+            const filtered = SERVICES.filter(service => {
+                const matchesCategory = activeCategory === "all" || service.category === activeCategory;
+                const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      service.desc.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            grid.innerHTML = filtered.map(service => `
+                <div class="group bg-white rounded-2xl p-5 border ${service.featured ? 'border-amber-300 ring-1 ring-amber-400/30' : 'border-slate-200/90'} hover:border-amber-400 shadow-sm hover:shadow-lg transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3.5">
+                            <div class="w-11 h-11 rounded-xl ${service.featured ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-amber-400'} group-hover:bg-amber-500 group-hover:text-slate-950 flex items-center justify-center text-lg transition-colors shrink-0">
+                                <i class="fa-solid ${service.icon}"></i>
+                            </div>
+                            <div class="flex flex-wrap justify-end gap-1.5">
+                                ${service.featured ? '<span class="text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-100 text-amber-800">Öne Çıkan</span>' : ''}
+                                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+                                    ${CATEGORY_LABELS[service.category]}
+                                </span>
+                            </div>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 group-hover:text-amber-600 transition-colors leading-snug">
+                            ${service.name}
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                            ${service.desc}
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[11px] font-medium text-slate-400">Konya Yerinde Servis</span>
+                        <button 
+                            onclick="selectServiceForRequest('${service.name.replace(/'/g, "\\'")}')"
+                            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-amber-600 transition-colors"
+                        >
+                            <span>Talep Oluştur</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // Filtre ve Arama Dinleyicileri
+        function setupFilterListeners() {
+            const filterButtons = document.querySelectorAll(".filter-btn");
+            filterButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    filterButtons.forEach(b => {
+                        b.classList.remove("active", "bg-slate-900", "text-white");
+                        if (b.dataset.category === "otomasyon-kamera") {
+                            b.classList.add("bg-amber-100", "text-amber-900");
+                        } else {
+                            b.classList.add("bg-slate-100", "text-slate-700");
+                        }
+                    });
+                    btn.classList.add("active", "bg-slate-900", "text-white");
+                    btn.classList.remove("bg-slate-100", "text-slate-700", "bg-amber-100", "text-amber-900");
+                    activeCategory = btn.dataset.category;
+                    renderServices();
+                });
+            });
+
+            const searchInput = document.getElementById("service-search");
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value.trim();
+                renderServices();
+            });
+        }
+
+        function resetFilters() {
+            activeCategory = "all";
+            searchQuery = "";
+            document.getElementById("service-search").value = "";
+            document.querySelectorAll(".filter-btn").forEach(b => {
+                b.classList.remove("active", "bg-slate-900", "text-white", "bg-amber-100", "text-amber-900", "bg-slate-100", "text-slate-700");
+                if (b.dataset.category === "all") {
+                    b.classList.add("active", "bg-slate-900", "text-white");
+                } else if (b.dataset.category === "otomasyon-kamera") {
+                    b.classList.add("bg-amber-100", "text-amber-900");
+                } else {
+                    b.classList.add("bg-slate-100", "text-slate-700");
+                }
+            });
+            renderServices();
+        }
+
+        // Formdaki Select Kutusunu 22 Hizmet ile Doldur
+        function populateServiceSelect() {
+            const select = document.getElementById("selected-service");
+            select.innerHTML = SERVICES.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+        }
+
+        // Karttan "Talep Oluştur" tıklanınca formu seçip kaydır
+        function selectServiceForRequest(serviceName) {
+            const select = document.getElementById("selected-service");
+            select.value = serviceName;
+            document.getElementById("servis-talebi").scrollIntoView({ behavior: "smooth" });
+            showToast(`"${serviceName}" seçildi. Bilgilerinizi girip gönderebilirsiniz.`, "info");
+        }
+
+        // Çalışma Saatlerini Listele ve Canlı Açık/Kapalı Durumunu Hesapla
+        function renderWorkingHoursAndStatus() {
+            const now = new Date();
+            const currentDay = now.getDay(); // 0: Pazar, 1: Pzt ... 6: Cmt
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+            const listEl = document.getElementById("working-hours-list");
+            listEl.innerHTML = WORKING_HOURS.map(item => {
+                const isToday = item.dayIndex === currentDay;
+                return `
+                    <li class="flex items-center justify-between px-3.5 py-2.5 rounded-xl ${isToday ? 'bg-amber-500/15 border border-amber-500/40 text-white font-bold' : 'text-slate-300 hover:bg-slate-800/60'}">
+                        <span class="flex items-center gap-2">
+                            ${isToday ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
+                            ${item.name}
+                            ${isToday ? '<span class="text-[10px] uppercase bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded font-extrabold">Bugün</span>' : ''}
+                        </span>
+                        <span class="${item.isClosed ? 'text-rose-400 font-semibold' : (isToday ? 'text-amber-300' : 'text-slate-400')}">
+                            ${item.hours}
+                        </span>
+                    </li>
+                `;
+            }).join("");
+
+            // Şu an açık mı kontrolü
+            const todaySchedule = WORKING_HOURS.find(d => d.dayIndex === currentDay);
+            const isOpenNow = todaySchedule && !todaySchedule.isClosed && currentMinutes >= todaySchedule.open && currentMinutes < todaySchedule.close;
+
+            // Bir sonraki açılış bilgisini bul
+            let nextOpeningText = "";
+            if (isOpenNow) {
+                const closeHour = String(Math.floor(todaySchedule.close / 60)).padStart(2, "0");
+                nextOpeningText = `Kapanış: ${closeHour}:00`;
+            } else {
+                // Bugün henüz açılmadıysa
+                if (todaySchedule && !todaySchedule.isClosed && currentMinutes < todaySchedule.open) {
+                    nextOpeningText = `Açılış: Bugün 08:00`;
+                } else {
+                    // Sonraki açık günü bul
+                    for (let i = 1; i <= 7; i++) {
+                        const nextDayIdx = (currentDay + i) % 7;
+                        const nextDay = WORKING_HOURS.find(d => d.dayIndex === nextDayIdx);
+                        if (nextDay && !nextDay.isClosed) {
+                            const shortDay = nextDay.name.slice(0, 3);
+                            nextOpeningText = `Açılış: ${shortDay} 08:00`;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Hero Rozetini Güncelle
+            const badgeText = document.getElementById("live-status-text");
+            const badgeDot = document.getElementById("live-status-dot");
+            const hoursLabel = document.getElementById("hours-status-label");
+            const hoursDot = document.getElementById("hours-status-dot");
+            const hoursNext = document.getElementById("hours-next-info");
+
+            if (isOpenNow) {
+                badgeText.textContent = `Şu An Açık • ${nextOpeningText}`;
+                badgeDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+                hoursLabel.textContent = "Şu An Hizmet Veriyor (Açık)";
+                hoursLabel.className = "text-sm font-bold text-emerald-400";
+                hoursDot.className = "w-3 h-3 rounded-full bg-emerald-400 animate-pulse";
+                hoursNext.textContent = nextOpeningText;
+            } else {
+                badgeText.textContent = `Kapalı • ${nextOpeningText}`;
+                badgeDot.className = "w-2.5 h-2.5 rounded-full bg-rose-400";
+                hoursLabel.textContent = "Şu An Kapalı";
+                hoursLabel.className = "text-sm font-bold text-rose-400";
+                hoursDot.className = "w-3 h-3 rounded-full bg-rose-400";
+                hoursNext.textContent = nextOpeningText;
+            }
+        }
+
+        // Form Mesajı Oluşturma & Doğrudan +90 506 208 6377 WhatsApp Yönlendirme
+        function buildRequestText() {
+            const name = document.getElementById("customer-name").value.trim() || "Müşteri";
+            const phone = document.getElementById("customer-phone").value.trim() || "-";
+            const service = document.getElementById("selected-service").value;
+            const details = document.getElementById("issue-details").value.trim() || "Belirtilmedi";
+
+            return `Merhaba Mehmet KOÇAK Elektrik & Otomasyon,\n\n*Yeni Servis Talebi:*\n• Ad Soyad: ${name}\n• Telefon: ${phone}\n• Hizmet: ${service}\n• Detay / Bölge: ${details}\n\nMüsaitlik durumunuza göre dönüş rica ederim.`;
+        }
+
+        function handleServiceSubmit(e) {
+            e.preventDefault();
+            const text = buildRequestText();
+            const waUrl = `https://wa.me/${BUSINESS_PHONE_RAW}?text=${encodeURIComponent(text)}`;
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+            showToast("WhatsApp mesaj ekranı (+90 506 208 6377) açılıyor...", "success");
+        }
+
+        function copyRequestMessage() {
+            const text = buildRequestText();
+            const tempArea = document.createElement("textarea");
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Servis talep mesajı panoya kopyalandı!", "success");
+            } catch (err) {
+                showToast("Kopyalama başarısız oldu.", "warning");
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        function shareBusiness() {
+            const shareText = "Mehmet KOÇAK - Elektrik Genel Bakım, Makine Otomasyon & Kamera Sistemleri (Konya) | Tel: +90 506 208 6377";
+            const tempArea = document.createElement("textarea");
+            tempArea.value = `${shareText} - ${window.location.href}`;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("İşletme ve iletişim bilgileri panoya kopyalandı!", "success");
+            } catch (err) {
+                showToast("Paylaşım kopyalanamadı.", "warning");
+            }
+            document.body.removeChild(tempArea);
+        }
+    </script>
+</body>
+</html>
